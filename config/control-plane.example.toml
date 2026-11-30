@@ -1,0 +1,104 @@
+# Example configuration for Agent Execution Control Plane
+# Replace placeholder SHA-256 token hashes before running in any real environment.
+# Never commit real bearer tokens or secrets into configuration files.
+
+[server]
+bind_address = "127.0.0.1:8080"
+max_request_body_bytes = 65536
+request_timeout_secs = 30
+
+[logging]
+level = "info"
+format = "json" # "json" or "pretty"
+
+[runtime]
+kind = "docker" # "docker" or "unavailable"
+docker_socket = "unix:///var/run/docker.sock" # or rootless unix:///run/user/1000/docker.sock
+seccomp_profile_path = "config/seccomp-default.json"
+container_user = "65532:65532"
+
+[audit]
+database_url = "sqlite://./data/aecp-audit.db"
+
+[limits]
+# Hard control-plane ceilings enforced independently of agent requests.
+default_timeout_ms = 10000
+max_timeout_ms = 60000
+max_args = 64
+max_arg_bytes = 4096
+max_env_vars = 32
+max_env_value_bytes = 4096
+max_output_bytes = 1048576
+max_concurrent_executions = 8
+
+[limits.default_profile]
+cpu_millicores = 500
+memory_mb = 256
+pids_limit = 64
+tmpfs_mb = 64
+
+[limits.max_profile]
+cpu_millicores = 2000
+memory_mb = 1024
+pids_limit = 256
+tmpfs_mb = 256
+
+[policy]
+default_network = "none"
+default_image = "alpine:3.20"
+allowed_images = ["alpine:3.20"]
+denied_executables = [
+  "/bin/sh",
+  "/bin/bash",
+  "/usr/bin/sh",
+  "/usr/bin/bash",
+  "/usr/bin/sudo",
+  "/usr/bin/su",
+  "/usr/bin/curl",
+  "/usr/bin/wget",
+  "/usr/bin/nc",
+  "/usr/bin/ncat",
+]
+
+[[policy.workspaces]]
+id = "workspace-ro"
+host_root = "/tmp/aecp-workspaces/demo"
+container_mount = "/workspace"
+read_only = true
+allowed_agents = ["agent-readonly-inspector"]
+
+[[policy.rules]]
+id = "allow-readonly-inspection-cmds"
+executable = "/bin/ls"
+allowed_agents = ["agent-readonly-inspector"]
+required_permissions = ["read_workspace"]
+allow_no_args = true
+allowed_arg_patterns = ["^-[la1h]{1,4}$", "^/workspace(/[a-zA-Z0-9._-]+)*$"]
+denied_arg_patterns = ["\\.\\.", "^--"]
+allowed_env_keys = ["LANG", "LC_ALL"]
+allow_network = false
+require_approval = false
+
+[[policy.rules]]
+id = "allow-cat-workspace"
+executable = "/bin/cat"
+allowed_agents = ["agent-readonly-inspector"]
+required_permissions = ["read_workspace"]
+allow_no_args = false
+allowed_arg_patterns = ["^/workspace(/[a-zA-Z0-9._-]+)+$"]
+denied_arg_patterns = ["\\.\\.", "^-"]
+allowed_env_keys = ["LANG", "LC_ALL"]
+allow_network = false
+require_approval = false
+
+# Example agent registry entries.
+# Generate a SHA-256 token hash via:
+#   printf '%s' 'your-secret-token' | shasum -a 256 | awk '{print $1}'
+# The sample hash below corresponds to the non-production dev string "dev-agent-token-replace-me".
+[[agents]]
+id = "agent-readonly-inspector"
+display_name = "Readonly Inspector Agent"
+token_sha256 = "de2fc8bd2135fa7fb9864ed43492cb535055d0c3caab92ecefcf9fcbc20cd0a1"
+enabled = true
+max_profile = "default"
+allowed_permissions = ["read_workspace"]

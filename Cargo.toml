@@ -1,0 +1,37 @@
+[package]
+name = "agent-execution-control-plane"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Secure, policy-enforced execution gateway for AI agents"
+
+[dependencies]
+anyhow = "1.0"
+axum = "0.8"
+bollard = "0.21"
+chrono = { version = "0.4", features = ["serde"] }
+futures-util = "0.3"
+metrics = "0.24"
+metrics-exporter-prometheus = { version = "0.18", default-features = false }
+regex = "1.11"
+rmcp = { version = "3.12", features = ["server", "macros", "schemars", "transport-io", "transport-streamable-http-server"] }
+schemars = "1.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "chrono", "macros"] }
+subtle = "2.6"
+thiserror = "2.0"
+tokio = { version = "1.40", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+toml = "0.8"
+tower-http = { version = "0.6", features = ["limit", "request-id", "timeout", "trace", "util"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+uuid = { version = "1.11", features = ["serde", "v4"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
