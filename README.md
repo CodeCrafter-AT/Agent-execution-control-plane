@@ -40,7 +40,7 @@ This project replaces unrestricted host execution with an explicit security gate
 - **Explicit Execution State Machine**: Enforced transitions across `RECEIVED → VALIDATING → AUTHORIZED → STARTING → RUNNING → COMPLETED` alongside `REJECTED`, `FAILED`, `TIMED_OUT`, `CANCELLED`, and `CLEANUP_FAILED`.
 - **Hardened Linux Container Isolation (`bollard`)**: Non-root `65532:65532`, `ReadOnlyRootfs`, `noexec,nosuid,nodev` bounded `/tmp` `tmpfs`, `CapDrop: ALL`, `no-new-privileges:true`, custom ARM64/AMD64 seccomp-BPF profile, `network_mode: none`, cgroups v2 CPU/memory/swap/PIDs limits, `ulimits`, and guaranteed container cleanup.
 - **Official MCP Gateway (`rmcp`)**: Supports **Streamable HTTP** (`/mcp`, protected by bearer authentication, loopback host allowlist, and strict `Origin` rejection) and **`stdio`** (`mcp-stdio` subcommand) exposing `execute_command`, `inspect_execution`, `cancel_execution`, `list_execution_history`, and `validate_policy`.
-- **Persistent SQLite Audit Ledger**: `sqlx`-backed WAL SQLite persistence (`executions` and `execution_transitions`), storing decisions, lifecycle transitions, bounded outputs, and env **key names only** (never secret values).
+- **Persistent SQLite Audit Ledger: `sqlx`-backed WAL SQLite persistence (`executions` and `execution_transitions`), storing decisions, lifecycle transitions, bounded outputs, and env **key names only** (never secret values).
 - **Observability & Operational Health**: `/healthz`, `/readyz`, structured JSON/pretty `tracing` logs with `x-request-id`, and Prometheus `/metrics`.
 
 ---
